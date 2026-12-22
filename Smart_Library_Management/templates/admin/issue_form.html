@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Issue Book | Smart Library{% endblock %}
+{% block page_heading %}Issue a Book{% endblock %}
+{% block page_subheading %}Assign an available book to a registered student (14-day loan period){% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <div class="alert alert-info border-0 d-flex align-items-center gap-2 mb-4">
+          <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+          <div>
+            Issue date is recorded automatically as <strong>{{ today.strftime('%d %b %Y') }}</strong> with a <strong>{{ loan_days }}-day</strong> return deadline (₹{{ fine_per_day }}/day late fine).
+          </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('admin_issue_book') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="mb-3">
+            <label for="book_id" class="form-label fw-medium">Select Available Book <span class="text-danger">*</span></label>
+            <select class="form-select" id="book_id" name="book_id" required>
+              <option value="">-- Choose a book --</option>
+              {% for book in books %}
+              <option value="{{ book.id }}">
+                {{ book.title }} ({{ book.author }}) — {{ book.available_quantity }}/{{ book.total_quantity }} available
+              </option>
+              {% endfor %}
+            </select>
+            {% if not books %}
+            <div class="form-text text-danger">No books currently have available copies.</div>
+            {% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label for="student_id" class="form-label fw-medium">Select Registered Student <span class="text-danger">*</span></label>
+            <select class="form-select" id="student_id" name="student_id" required>
+              <option value="">-- Choose a student --</option>
+              {% for student in students %}
+              <option value="{{ student.id }}">
+                {{ student.name }} ({{ student.roll_number }} — {{ student.department }})
+              </option>
+              {% endfor %}
+            </select>
+            {% if not students %}
+            <div class="form-text text-danger">No active registered students available.</div>
+            {% endif %}
+          </div>
+
+          <div class="mb-4">
+            <label for="remarks" class="form-label fw-medium">Remarks (Optional)</label>
+            <input type="text" class="form-control" id="remarks" name="remarks" placeholder="e.g. Semester reference copy">
+          </div>
+
+          <div class="d-flex justify-content-end gap-2">
+            <a href="{{ url_for('admin_issues') }}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary px-4" {% if not books or not students %}disabled{% endif %}>
+              <i class="bi bi-check-circle me-1" aria-hidden="true"></i>Confirm Issue
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

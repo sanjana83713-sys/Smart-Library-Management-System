@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Borrowing History &amp; Fines | Smart Library{% endblock %}
+{% block page_heading %}Borrowing History &amp; Fines{% endblock %}
+{% block page_subheading %}View your past and current book loans, due dates, and fine status{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-header bg-white py-3">
+    <h2 class="h6 fw-bold mb-0">Borrowing History</h2>
+  </div>
+  <div class="card-body p-0">
+    {% if issues %}
+    <div class="table-responsive table-wrapper" tabindex="0" role="region" aria-label="Borrowing history">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Book</th>
+            <th>Issue Date</th>
+            <th>Due Date</th>
+            <th>Return Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for issue in issues %}
+          <tr>
+            <td>
+              <div class="fw-semibold">{{ issue.book.title }}</div>
+              <div class="small text-muted">{{ issue.book.author }}</div>
+            </td>
+            <td>{{ issue.issue_date.strftime('%d %b %Y') }}</td>
+            <td>{{ issue.due_date.strftime('%d %b %Y') }}</td>
+            <td>{{ issue.return_date.strftime('%d %b %Y') if issue.return_date else '—' }}</td>
+            <td>
+              {% if issue.status == 'returned' %}
+                <span class="badge bg-success-subtle text-success">Returned</span>
+              {% elif issue.status == 'overdue' %}
+                <span class="badge bg-danger-subtle text-danger">Overdue ({{ issue.compute_days_overdue() }}d)</span>
+              {% else %}
+                <span class="badge bg-primary-subtle text-primary">Issued</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="p-4 text-center text-muted">No borrowing history yet.</div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white py-3">
+    <h2 class="h6 fw-bold mb-0">Fine Details</h2>
+  </div>
+  <div class="card-body p-0">
+    {% if fines %}
+    <div class="table-responsive table-wrapper" tabindex="0" role="region" aria-label="Student fines">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Book</th>
+            <th>Days Late</th>
+            <th>Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for fine in fines %}
+          <tr>
+            <td class="fw-medium">{{ fine.issue.book.title }}</td>
+            <td>{{ fine.days_overdue }} day(s)</td>
+            <td class="fw-semibold">₹{{ fine.amount }}</td>
+            <td>
+              {% if fine.status == 'paid' %}
+                <span class="badge bg-success-subtle text-success">Paid</span>
+              {% elif fine.status == 'waived' %}
+                <span class="badge bg-secondary-subtle text-secondary">Waived</span>
+              {% else %}
+                <span class="badge bg-warning-subtle text-warning-emphasis">Pending</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="p-4 text-center text-muted">You have no fine records. Keep returning books on time!</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

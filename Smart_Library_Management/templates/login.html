@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Sign In | Smart Library Management System{% endblock %}
+
+{% block auth_content %}
+<div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+  <div class="bg-primary text-white p-4 text-center">
+    <div class="auth-logo-badge mx-auto mb-2">
+      <i class="bi bi-book-half fs-2" aria-hidden="true"></i>
+    </div>
+    <h1 class="h4 fw-bold mb-1">Smart Library Portal</h1>
+    <p class="small text-white-50 mb-0">Sign in to manage books, students, and borrowing</p>
+  </div>
+
+  <div class="card-body p-4">
+    <ul class="nav nav-pills nav-fill bg-light p-1 rounded-3 mb-4" id="loginRoleTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link {% if active_tab == 'admin' %}active{% endif %}" id="admin-tab" data-bs-toggle="pill" data-role="admin" type="button" role="tab" aria-selected="{{ 'true' if active_tab == 'admin' else 'false' }}">
+          <i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Admin Login
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link {% if active_tab == 'student' %}active{% endif %}" id="student-tab" data-bs-toggle="pill" data-role="student" type="button" role="tab" aria-selected="{{ 'true' if active_tab == 'student' else 'false' }}">
+          <i class="bi bi-mortarboard me-1" aria-hidden="true"></i>Student Login
+        </button>
+      </li>
+    </ul>
+
+    <form method="POST" action="{{ url_for('login') }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="role" id="loginRoleInput" value="{{ active_tab }}">
+
+      <div class="mb-3">
+        <label for="identifier" class="form-label fw-medium" id="identifierLabel">
+          {% if active_tab == 'student' %}Roll Number or Email{% else %}Username or Email{% endif %}
+        </label>
+        <input type="text"
+               class="form-control form-control-lg"
+               id="identifier"
+               name="identifier"
+               autocomplete="username"
+               autocorrect="off"
+               autocapitalize="none"
+               spellcheck="false"
+               enterkeyhint="next"
+               required>
+      </div>
+
+      <div class="mb-3">
+        <label for="password" class="form-label fw-medium">Password</label>
+        <div class="input-group">
+          <input type="password"
+                 class="form-control form-control-lg"
+                 id="password"
+                 name="password"
+                 autocomplete="current-password"
+                 enterkeyhint="done"
+                 required>
+          <button class="btn btn-outline-secondary toggle-password" type="button" data-target="password" aria-pressed="false" aria-label="Show password">
+            <i class="bi bi-eye" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-check mb-4">
+        <input class="form-check-input" type="checkbox" id="remember" name="remember" value="1">
+        <label class="form-check-label small text-muted" for="remember">
+          Keep me signed in on this device
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold">
+        <i class="bi bi-box-arrow-in-right me-2" aria-hidden="true"></i>Sign In
+      </button>
+    </form>
+
+    <div class="text-center mt-3 pt-3 border-top d-flex flex-column gap-2">
+      <div>
+        <span class="small text-muted">New student?</span>
+        <a href="{{ url_for('student_register') }}" class="small fw-semibold text-decoration-none ms-1">
+          Register for Student Portal
+        </a>
+      </div>
+      <div>
+        <a href="{{ url_for('public_catalog') }}" class="btn btn-sm btn-outline-primary">
+          <i class="bi bi-search me-1" aria-hidden="true"></i>Browse Book Catalog
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

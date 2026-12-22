@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Student Registration | Smart Library Management System{% endblock %}
+
+{% block auth_content %}
+<div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+  <div class="bg-primary text-white p-4 text-center">
+    <div class="auth-logo-badge mx-auto mb-2">
+      <i class="bi bi-mortarboard fs-2" aria-hidden="true"></i>
+    </div>
+    <h1 class="h4 fw-bold mb-1">Student Registration</h1>
+    <p class="small text-white-50 mb-0">Create your Smart Library Student Portal account</p>
+  </div>
+
+  <div class="card-body p-4">
+    <form method="POST" action="{{ url_for('student_register') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="mb-3">
+        <label for="name" class="form-label fw-medium">Full Name</label>
+        <input type="text" class="form-control" id="name" name="name" autocomplete="name" value="{{ request.form.get('name', '') }}" required>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-12 col-sm-6">
+          <label for="roll_number" class="form-label fw-medium">Roll Number</label>
+          <input type="text" class="form-control" id="roll_number" name="roll_number" autocapitalize="characters" spellcheck="false" value="{{ request.form.get('roll_number', '') }}" required>
+        </div>
+        <div class="col-12 col-sm-6">
+          <label for="department" class="form-label fw-medium">Department</label>
+          <input type="text" class="form-control" id="department" name="department" list="dept-suggestions" value="{{ request.form.get('department', '') }}" required>
+          <datalist id="dept-suggestions">
+            <option value="Computer Science">
+            <option value="Information Technology">
+            <option value="Electronics & Communication">
+            <option value="Mechanical Engineering">
+            <option value="Civil Engineering">
+            <option value="Electrical Engineering">
+          </datalist>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-12 col-sm-6">
+          <label for="email" class="form-label fw-medium">Email Address</label>
+          <input type="email" class="form-control" id="email" name="email" autocomplete="email" spellcheck="false" value="{{ request.form.get('email', '') }}" required>
+        </div>
+        <div class="col-12 col-sm-6">
+          <label for="phone" class="form-label fw-medium">Phone Number</label>
+          <input type="tel" class="form-control" id="phone" name="phone" autocomplete="tel" value="{{ request.form.get('phone', '') }}" required>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="password" class="form-label fw-medium">Password</label>
+        <div class="input-group">
+          <input type="password" class="form-control" id="password" name="password" autocomplete="new-password" minlength="6" required>
+          <button class="btn btn-outline-secondary toggle-password" type="button" data-target="password" aria-pressed="false" aria-label="Show password">
+            <i class="bi bi-eye" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="form-text">Minimum 6 characters.</div>
+      </div>
+
+      <div class="mb-4">
+        <label for="confirm_password" class="form-label fw-medium">Confirm Password</label>
+        <input type="password" class="form-control" id="confirm_password" name="confirm_password" autocomplete="new-password" minlength="6" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold">
+        Register Account
+      </button>
+    </form>
+
+    <div class="text-center mt-3 pt-3 border-top">
+      <span class="small text-muted">Already registered?</span>
+      <a href="{{ url_for('login', role='student') }}" class="small fw-semibold text-decoration-none ms-1">
+        Sign in as Student
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

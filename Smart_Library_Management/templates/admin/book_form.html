@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Book' if book else 'Add Book' }} | Smart Library{% endblock %}
+{% block page_heading %}{{ 'Edit Book' if book else 'Add New Book' }}{% endblock %}
+{% block page_subheading %}Enter book metadata and inventory quantity{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <form method="POST" action="{{ url_for('admin_edit_book', book_id=book.id) if book else url_for('admin_add_book') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="row g-3">
+            <div class="col-12">
+              <label for="title" class="form-label fw-medium">Book Title <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="title" name="title" value="{{ book.title if book else request.form.get('title', '') }}" required>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="author" class="form-label fw-medium">Author(s) <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="author" name="author" value="{{ book.author if book else request.form.get('author', '') }}" required>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="isbn" class="form-label fw-medium">ISBN <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="isbn" name="isbn" value="{{ book.isbn if book else request.form.get('isbn', '') }}" spellcheck="false" required>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="category" class="form-label fw-medium">Category <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="category" name="category" list="category-suggestions" value="{{ book.category if book else request.form.get('category', '') }}" required>
+              <datalist id="category-suggestions">
+                <option value="Computer Science">
+                <option value="Software Engineering">
+                <option value="Database Systems">
+                <option value="Networking">
+                <option value="Artificial Intelligence">
+                <option value="Mathematics">
+                <option value="Electronics">
+                <option value="Mechanical Engineering">
+                <option value="Programming">
+                <option value="Web Development">
+              </datalist>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="total_quantity" class="form-label fw-medium">Total Copies <span class="text-danger">*</span></label>
+              <input type="number" class="form-control" id="total_quantity" name="total_quantity" min="{{ book.issued_count if book else 1 }}" value="{{ book.total_quantity if book else request.form.get('total_quantity', 1) }}" required>
+              {% if book %}
+              <div class="form-text">Currently issued copies: {{ book.issued_count }}</div>
+              {% endif %}
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label for="publisher" class="form-label fw-medium">Publisher</label>
+              <input type="text" class="form-control" id="publisher" name="publisher" value="{{ book.publisher or '' if book else request.form.get('publisher', '') }}">
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label for="publication_year" class="form-label fw-medium">Publication Year</label>
+              <input type="number" class="form-control" id="publication_year" name="publication_year" min="1800" max="2100" value="{{ book.publication_year or '' if book else request.form.get('publication_year', '') }}">
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label for="shelf_location" class="form-label fw-medium">Shelf Location</label>
+              <input type="text" class="form-control" id="shelf_location" name="shelf_location" placeholder="e.g. CS-A1" value="{{ book.shelf_location or '' if book else request.form.get('shelf_location', '') }}">
+            </div>
+
+            <div class="col-12">
+              <label for="description" class="form-label fw-medium">Description</label>
+              <textarea class="form-control" id="description" name="description" rows="3">{{ book.description or '' if book else request.form.get('description', '') }}</textarea>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-4">
+            <a href="{{ url_for('admin_books') }}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary px-4">
+              <i class="bi bi-check-lg me-1" aria-hidden="true"></i>{{ 'Save Changes' if book else 'Add Book' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

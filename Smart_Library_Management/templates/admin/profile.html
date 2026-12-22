@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Admin Profile | Smart Library{% endblock %}
+{% block page_heading %}Admin Profile{% endblock %}
+{% block page_subheading %}Manage your administrator account details and password{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-12 col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white py-3">
+        <h2 class="h6 fw-bold mb-0">Account Details</h2>
+      </div>
+      <div class="card-body p-4">
+        <form method="POST" action="{{ url_for('admin_profile') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="update_profile">
+
+          <div class="mb-3">
+            <label for="full_name" class="form-label fw-medium">Full Name</label>
+            <input type="text" class="form-control" id="full_name" name="full_name" autocomplete="name" value="{{ current_user.full_name }}" required>
+          </div>
+          <div class="mb-3">
+            <label for="username" class="form-label fw-medium">Username</label>
+            <input type="text" class="form-control" id="username" name="username" autocomplete="username" value="{{ current_user.username }}" required>
+          </div>
+          <div class="mb-4">
+            <label for="email" class="form-label fw-medium">Email Address</label>
+            <input type="email" class="form-control" id="email" name="email" autocomplete="email" value="{{ current_user.email }}" required>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Save Profile</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white py-3">
+        <h2 class="h6 fw-bold mb-0">Change Password</h2>
+      </div>
+      <div class="card-body p-4">
+        <form method="POST" action="{{ url_for('admin_profile') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="change_password">
+
+          <div class="mb-3">
+            <label for="current_password" class="form-label fw-medium">Current Password</label>
+            <input type="password" class="form-control" id="current_password" name="current_password" autocomplete="current-password" required>
+          </div>
+          <div class="mb-3">
+            <label for="new_password" class="form-label fw-medium">New Password</label>
+            <input type="password" class="form-control" id="new_password" name="new_password" autocomplete="new-password" minlength="8" required>
+          </div>
+          <div class="mb-4">
+            <label for="confirm_password" class="form-label fw-medium">Confirm New Password</label>
+            <input type="password" class="form-control" id="confirm_password" name="confirm_password" autocomplete="new-password" minlength="8" required>
+          </div>
+
+          <button type="submit" class="btn btn-outline-primary">Update Password</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}My Profile | Smart Library{% endblock %}
+{% block page_heading %}My Student Profile{% endblock %}
+{% block page_subheading %}View your registered details and update your portal password{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-12 col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white py-3">
+        <h2 class="h6 fw-bold mb-0">Student Information</h2>
+      </div>
+      <div class="card-body p-4">
+        <dl class="row mb-0">
+          <dt class="col-sm-4 text-muted">Full Name</dt>
+          <dd class="col-sm-8 fw-semibold">{{ current_user.name }}</dd>
+
+          <dt class="col-sm-4 text-muted">Roll Number</dt>
+          <dd class="col-sm-8"><code>{{ current_user.roll_number }}</code></dd>
+
+          <dt class="col-sm-4 text-muted">Department</dt>
+          <dd class="col-sm-8">{{ current_user.department }}</dd>
+
+          <dt class="col-sm-4 text-muted">Email</dt>
+          <dd class="col-sm-8">{{ current_user.email }}</dd>
+
+          <dt class="col-sm-4 text-muted">Phone</dt>
+          <dd class="col-sm-8">{{ current_user.phone }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white py-3">
+        <h2 class="h6 fw-bold mb-0">Change Password</h2>
+      </div>
+      <div class="card-body p-4">
+        <form method="POST" action="{{ url_for('student_profile') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="mb-3">
+            <label for="current_password" class="form-label fw-medium">Current Password</label>
+            <input type="password" class="form-control" id="current_password" name="current_password" autocomplete="current-password" required>
+          </div>
+          <div class="mb-3">
+            <label for="new_password" class="form-label fw-medium">New Password</label>
+            <input type="password" class="form-control" id="new_password" name="new_password" autocomplete="new-password" minlength="6" required>
+          </div>
+          <div class="mb-4">
+            <label for="confirm_password" class="form-label fw-medium">Confirm New Password</label>
+            <input type="password" class="form-control" id="confirm_password" name="confirm_password" autocomplete="new-password" minlength="6" required>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Update Password</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Issue &amp; Return | Smart Library{% endblock %}
+{% block page_heading %}Book Issue &amp; Return{% endblock %}
+{% block page_subheading %}Issue books with a 14-day return deadline and track returns{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+      <h2 class="h6 fw-bold mb-0">Filter Issue History</h2>
+      <a href="{{ url_for('admin_issue_book') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Issue Book
+      </a>
+    </div>
+
+    <search>
+      <form method="GET" action="{{ url_for('admin_issues') }}" class="row g-2 align-items-end">
+        <div class="col-12 col-md-6">
+          <label for="issue-search" class="form-label small fw-medium">Search by Book, ISBN, Student, or Roll No.</label>
+          <input type="search" class="form-control" id="issue-search" name="q" value="{{ q }}" placeholder="Search issues..." spellcheck="false">
+        </div>
+        <div class="col-12 col-md-4">
+          <label for="issue-status" class="form-label small fw-medium">Status</label>
+          <select class="form-select" id="issue-status" name="status">
+            <option value="all" {% if status == 'all' %}selected{% endif %}>All Statuses</option>
+            <option value="issued" {% if status == 'issued' %}selected{% endif %}>Issued (On Time)</option>
+            <option value="overdue" {% if status == 'overdue' %}selected{% endif %}>Overdue</option>
+            <option value="returned" {% if status == 'returned' %}selected{% endif %}>Returned</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-2 d-flex gap-2">
+          <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+          <a href="{{ url_for('admin_issues') }}" class="btn btn-outline-secondary">Reset</a>
+        </div>
+      </form>
+    </search>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    {% if issues %}
+    <div class="table-responsive table-wrapper" tabindex="0" role="region" aria-label="Book issue history">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Book</th>
+            <th>Student</th>
+            <th>Issue Date</th>
+            <th>Due Date</th>
+            <th>Return Date</th>
+            <th>Status</th>
+            <th>Fine</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for issue in issues %}
+          <tr>
+            <td>
+              <div class="fw-semibold">{{ issue.book.title }}</div>
+              <div class="small text-muted"><code>{{ issue.book.isbn }}</code></div>
+            </td>
+            <td>
+              <div class="fw-medium">{{ issue.student.name }}</div>
+              <div class="small text-muted">{{ issue.student.roll_number }}</div>
+            </td>
+            <td>{{ issue.issue_date.strftime('%d %b %Y') }}</td>
+            <td>{{ issue.due_date.strftime('%d %b %Y') }}</td>
+            <td>{{ issue.return_date.strftime('%d %b %Y') if issue.return_date else '—' }}</td>
+            <td>
+              {% if issue.status == 'returned' %}
+                <span class="badge bg-success-subtle text-success">Returned</span>
+              {% elif issue.status == 'overdue' %}
+                <span class="badge bg-danger-subtle text-danger">Overdue ({{ issue.compute_days_overdue() }}d)</span>
+              {% else %}
+                <span class="badge bg-primary-subtle text-primary">Issued</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if issue.fine %}
+                <span class="fw-semibold {% if issue.fine.status == 'pending' %}text-danger{% else %}text-muted{% endif %}">
+                  ₹{{ issue.fine.amount }}
+                </span>
+                <small class="d-block text-muted text-capitalize">{{ issue.fine.status }}</small>
+              {% else %}
+                <span class="text-muted">₹0.00</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              {% if issue.status != 'returned' %}
+              <form method="POST" action="{{ url_for('admin_return_book', issue_id=issue.id) }}" class="confirm-action-form" data-confirm="Mark '{{ issue.book.title }}' as returned?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-success">
+                  <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Return
+                </button>
+              </form>
+              {% else %}
+              <span class="text-muted small">Completed</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="p-5 text-center text-muted">
+      <i class="bi bi-arrow-left-right fs-1 d-block mb-2" aria-hidden="true"></i>
+      No issue records found.
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

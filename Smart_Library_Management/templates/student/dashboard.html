@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard | Smart Library{% endblock %}
+{% block page_heading %}Student Dashboard{% endblock %}
+{% block page_subheading %}Welcome, {{ current_user.name }} ({{ current_user.roll_number }}){% endblock %}
+
+{% block content %}
+{% if overdue_issues %}
+<div class="alert alert-danger border-0 shadow-sm d-flex align-items-center gap-2 mb-4" role="alert">
+  <i class="bi bi-exclamation-triangle-fill fs-5" aria-hidden="true"></i>
+  <div>
+    <strong>Overdue Alert:</strong> You have {{ overdue_issues|length }} overdue book(s). Please return them to the library to avoid additional ₹{{ fine_per_day }}/day fines.
+  </div>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+  <div class="col-12 col-md-4">
+    <div class="card stat-card border-0 shadow-sm h-100">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div>
+          <p class="text-muted small mb-1">Currently Borrowed</p>
+          <h2 class="h3 fw-bold mb-0">{{ active_issues|length }}</h2>
+          <small class="text-muted">Active books</small>
+        </div>
+        <div class="stat-icon bg-primary-subtle text-primary">
+          <i class="bi bi-book" aria-hidden="true"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-4">
+    <div class="card stat-card border-0 shadow-sm h-100">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div>
+          <p class="text-muted small mb-1">Overdue Books</p>
+          <h2 class="h3 fw-bold mb-0 {{ 'text-danger' if overdue_issues else 'text-success' }}">{{ overdue_issues|length }}</h2>
+          <small class="text-muted">{{ 'Return immediately' if overdue_issues else 'All on schedule' }}</small>
+        </div>
+        <div class="stat-icon {{ 'bg-danger-subtle text-danger' if overdue_issues else 'bg-success-subtle text-success' }}">
+          <i class="bi bi-calendar-check" aria-hidden="true"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-4">
+    <div class="card stat-card border-0 shadow-sm h-100">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div>
+          <p class="text-muted small mb-1">Pending Fines</p>
+          <h2 class="h3 fw-bold mb-0 {{ 'text-danger' if pending_fine_sum > 0 else 'text-dark' }}">₹{{ "%.2f"|format(pending_fine_sum) }}</h2>
+          <small class="text-muted">₹{{ fine_per_day }}/day after due date</small>
+        </div>
+        <div class="stat-icon bg-warning-subtle text-warning-emphasis">
+          <i class="bi bi-cash-coin" aria-hidden="true"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- My Issued Books -->
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+    <h2 class="h6 fw-bold mb-0"><i class="bi bi-journal-check text-primary me-2" aria-hidden="true"></i>My Issued Books</h2>
+    <a href="{{ url_for('student_books') }}" class="btn btn-sm btn-primary">Browse Catalog</a>
+  </div>
+  <div class="card-body p-0">
+    {% if active_issues %}
+    <div class="table-responsive table-wrapper" tabindex="0" role="region" aria-label="My issued books">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Book</th>
+            <th>Issue Date</th>
+            <th>Due Date</th>
+            <th>Status</th>
+            <th>Estimated Fine</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for issue in active_issues %}
+          <tr>
+            <td>
+              <div class="fw-semibold">{{ issue.book.title }}</div>
+              <div class="small text-muted">{{ issue.book.author }}</div>
+            </td>
+            <td>{{ issue.issue_date.strftime('%d %b %Y') }}</td>
+            <td class="fw-medium">{{ issue.due_date.strftime('%d %b %Y') }}</td>
+            <td>
+              {% if issue.status == 'overdue' %}
+                <span class="badge bg-danger-subtle text-danger">Overdue ({{ issue.compute_days_overdue() }}d)</span>
+              {% else %}
+                <span class="badge bg-primary-subtle text-primary">Issued</span>
+              {% endif %}
+            </td>
+            <td class="fw-semibold {{ 'text-danger' if issue.is_overdue else 'text-muted' }}">
+              ₹{{ issue.compute_fine_amount(fine_per_day) }}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="p-4 text-center text-muted">
+      You have no active borrowed books. <a href="{{ url_for('student_books') }}">Explore the catalog</a>!
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white py-3">
+        <h2 class="h6 fw-bold mb-0"><i class="bi bi-fire text-primary me-2" aria-hidden="true"></i>Popular in Library</h2>
+      </div>
+      <div class="list-group list-group-flush">
+        {% for book, count in popular_books %}
+        <div class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-medium">{{ book.title }}</div>
+            <small class="text-muted">{{ book.author }} &middot; {{ book.category }}</small>
+          </div>
+          {% if book.available_quantity > 0 %}
+            <span class="badge bg-success-subtle text-success">{{ book.available_quantity }} avail</span>
+          {% else %}
+            <span class="badge bg-danger-subtle text-danger">Out</span>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white py-3">
+        <h2 class="h6 fw-bold mb-0"><i class="bi bi-stars text-primary me-2" aria-hidden="true"></i>Recently Added Books</h2>
+      </div>
+      <div class="list-group list-group-flush">
+        {% for book in recent_books %}
+        <div class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-medium">{{ book.title }}</div>
+            <small class="text-muted">{{ book.author }} &middot; Shelf {{ book.shelf_location or 'General' }}</small>
+          </div>
+          {% if book.available_quantity > 0 %}
+            <span class="badge bg-success-subtle text-success">Available</span>
+          {% else %}
+            <span class="badge bg-danger-subtle text-danger">Out</span>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
